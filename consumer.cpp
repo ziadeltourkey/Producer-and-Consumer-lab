@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <strings.h>
 
 // these definitions must be the same in producer.cpp
 const char* shm_name  = "/pc_shm";
@@ -145,7 +146,7 @@ int main(int argc, char* argv[]) {
         sem_post(empty);   // one more free slot
 
         for (int i = 0; i < 11; i++) {
-            if (strcmp(e.name, names[i]) == 0) {
+            if (strcasecmp(e.name, names[i]) == 0) {
                 update(table[i], e.price);
                 break;
             }
