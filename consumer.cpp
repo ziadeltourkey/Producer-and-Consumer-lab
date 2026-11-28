@@ -1,19 +1,18 @@
-// consumer.cpp
-// usage: ./consumer <buffer_size>
-// example: ./consumer 40
+// hona yrkod elconsumer.cpp
+// eleste5dam: ./consumer <buffer_size>
+// elexample: ./consumer 40
 
 #include <fcntl.h>
 #include <semaphore.h>
 #include <signal.h>
 #include <sys/mman.h>
 #include <unistd.h>
-
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <strings.h>
 
-// these definitions must be the same in producer.cpp
+// el defenitions dih lazm tb2a mwgooda kman in producer.cpp  mtnsaaaaa4
 const char* shm_name  = "/pc_shm";
 const char* sem_mutex = "/pc_mutex";
 const char* sem_empty = "/pc_empty";
@@ -21,41 +20,37 @@ const char* sem_full  = "/pc_full";
 
 struct entry {
     char name[11];
-    double price;
-};
+    double price; };
 
 struct shared_data {
     int in;
-    int out;
-};
+    int out; };
 
-// commodities in alphabetical order
+// comodities beltrteeb
 const char* names[11] = {"ALUMINIUM", "COPPER", "COTTON", "CRUDEOIL", "GOLD", "LEAD",
                          "MENTHAOIL", "NATURALGAS", "NICKEL", "SILVER", "ZINC"};
 
 struct stats {
-    double last[5];   // last 5 readings (circular)
-    int count;        // number of readings received so far
-    double price;     // current price
-    double avg;       // average of the current and past 4 readings
-    int price_dir;    // 1 = up, -1 = down, 0 = no change
-    int avg_dir;
-};
-stats table[11];      // global, so everything starts at 0
+    double last[5];   // a5r 5 2rayat (circuler)
+    int count;        // 3dd elreadings elly estlmnahom
+    double price;     // el price el7ali
+    double avg;       // average bta3 el curent w a5r 4 2rayat
+    int price_dir;    // 1 = up, -1 = down, 0 = mfee4 t8yeer
+    int avg_dir; };
+stats table[11];      // kolo bybtdy mn el 0
 
 const char* red   = "\033[31m";
 const char* green = "\033[32m";
 const char* cyan  = "\033[36m";
 const char* reset = "\033[0m";
 
-// Ctrl+C: remove the shared memory and the semaphores, then exit
+// Ctrl+C: bt4eel elshared memory w el semaphores,b3deen ytl3
 void cleanup(int) {
     sem_unlink(sem_mutex);
     sem_unlink(sem_empty);
     sem_unlink(sem_full);
     shm_unlink(shm_name);
-    _exit(0);
-}
+    _exit(0); }
 
 void print_value(double value, int dir, int count) {
     const char* color = reset;
@@ -63,10 +58,9 @@ void print_value(double value, int dir, int count) {
     else if (dir < 0) color = red;
     else if (count == 0) color = cyan;
     const char* arrow = " ";
-    if (dir > 0) arrow = "\xE2\x86\x91";        // up arrow
-    else if (dir < 0) arrow = "\xE2\x86\x93";   // down arrow
-    printf("%s%7.2lf%s%s", color, value, arrow, reset);
-}
+    if (dir > 0) arrow = "\xE2\x86\x91";        // sahm elup
+    else if (dir < 0) arrow = "\xE2\x86\x93";   // sahm eldown
+    printf("%s%7.2lf%s%s", color, value, arrow, reset); }
 
 void draw() {
     const char* line = "+-------------+----------+----------+\n";
@@ -79,11 +73,9 @@ void draw() {
         print_value(table[i].price, table[i].price_dir, table[i].count);
         printf(" | ");
         print_value(table[i].avg, table[i].avg_dir, table[i].count);
-        printf(" |\n");
-    }
+        printf(" |\n"); }
     printf("%s", line);
-    fflush(stdout);
-}
+    fflush(stdout); }
 
 void update(stats& s, double price) {
     double old_price = s.price;
@@ -93,25 +85,22 @@ void update(stats& s, double price) {
     s.last[s.count % 5] = price;
     s.count++;
 
-    int k = s.count < 5 ? s.count : 5;   // how many readings we have (max 5)
+    int k = s.count < 5 ? s.count : 5;   // 3dd el2rayat elly 3ndna w a3la 7aga hia 5
     double sum = 0;
     for (int i = 0; i < k; i++) sum += s.last[i];
     s.avg = sum / k;
 
     s.price_dir = price > old_price ? 1 : (price < old_price ? -1 : 0);
-    s.avg_dir = s.avg > old_avg ? 1 : (s.avg < old_avg ? -1 : 0);
-}
+    s.avg_dir = s.avg > old_avg ? 1 : (s.avg < old_avg ? -1 : 0); }
 
 int main(int argc, char* argv[]) {
     if (argc != 2) {
         fprintf(stderr, "usage: %s <buffer_size>\n", argv[0]);
-        return 1;
-    }
+        return 1; }
     int n = atoi(argv[1]);
     if (n < 1) {
         fprintf(stderr, "invalid buffer size\n");
-        return 1;
-    }
+        return 1; }
 
     size_t size = sizeof(shared_data) + n * sizeof(entry);
     int fd = shm_open(shm_name, O_CREAT | O_RDWR, 0666);
@@ -127,30 +116,25 @@ int main(int argc, char* argv[]) {
     sem_t* full  = sem_open(sem_full,  O_CREAT, 0666, 0);
     if (mutex == SEM_FAILED || empty == SEM_FAILED || full == SEM_FAILED) {
         perror("sem_open");
-        return 1;
-    }
+        return 1; }
 
     signal(SIGINT, cleanup);
     signal(SIGTERM, cleanup);
-    setvbuf(stdout, NULL, _IOFBF, 1 << 16);   // draw each screen with one write (no flicker)
+    setvbuf(stdout, NULL, _IOFBF, 1 << 16);   // kol screen b 1 write bs
 
     draw();
     while (true) {
-        sem_wait(full);    // wait for a filled slot
+        sem_wait(full);    // bystna lma elslot tb2a mlyana
         sem_wait(mutex);
 
         entry e = buffer[shm->out];
         shm->out = (shm->out + 1) % n;
 
         sem_post(mutex);
-        sem_post(empty);   // one more free slot
+        sem_post(empty);   // fe wahda fadya
 
         for (int i = 0; i < 11; i++) {
             if (strcasecmp(e.name, names[i]) == 0) {
                 update(table[i], e.price);
-                break;
-            }
-        }
-        draw();
-    }
-}
+                break; } }
+        draw(); } }
