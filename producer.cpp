@@ -81,13 +81,13 @@ int main(int argc, char* argv[]) {
     while (true) {
         double price = dist(gen);
         if (price < 0) price = 0;
-        write_log(name, "gnerating new value %.2f", price);
+        write_log(name, "generating a new value %.2f", price);
 
         sem_wait(empty);   // bystna elslot elfady
-        write_log(name, "trying get mutex on shared buffer");
+        write_log(name, "trying to get mutex on shared buffer");
         sem_wait(mutex);
 
-        write_log(name, "place %.2f on shared buffer", price);
+        write_log(name, "placing %.2f on shared buffer", price);
         strcpy(buffer[shm->in].name, name);
         buffer[shm->in].price = price;
         shm->in = (shm->in + 1) % n;
